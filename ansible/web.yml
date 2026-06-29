@@ -1,0 +1,51 @@
+---
+- name: Configure Web Server
+  hosts: web
+  become: yes
+
+  vars:
+    app_dir: /home/ubuntu/TravelMemory
+
+  tasks:
+
+    - name: Update apt cache
+      apt:
+        update_cache: yes
+
+    - name: Install required packages
+      apt:
+        name:
+          - git
+          - curl
+          - build-essential
+        state: present
+
+    - name: Add NodeSource repository
+      shell: |
+        curl -fsSL https://deb.nodesource.com/setup_22.x | bash -
+      args:
+        executable: /bin/bash
+
+    - name: Install Node.js
+      apt:
+        name: nodejs
+        state: present
+
+    - name: Install PM2 globally
+      npm:
+        name: pm2
+        global: yes
+
+    - name: Clone TravelMemory repository
+      git:
+        repo: https://github.com/UnpredictablePrashant/TravelMemory.git
+        dest: "{{ app_dir }}"
+        force: yes
+
+    - name: Install Backend Dependencies
+      npm:
+        path: "{{ app_dir }}/backend"
+
+    - name: Install Frontend Dependencies
+      npm:
+        path: "{{ app_dir }}/frontend"

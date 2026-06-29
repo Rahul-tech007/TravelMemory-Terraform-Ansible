@@ -1,0 +1,54 @@
+---
+- name: Deploy TravelMemory Application
+  hosts: web
+  become: false
+
+  vars:
+    app_dir: /home/ubuntu/TravelMemory
+    backend_port: "3001"
+    mongodb_host: "10.0.2.144"
+    frontend_backend_url: "http://13.206.94.124:3001"
+
+  tasks:
+
+    - name: Create backend .env
+      copy:
+        dest: "{{ app_dir }}/backend/.env"
+        content: |
+          PORT={{ backend_port }}
+          MONGO_URI=mongodb://{{ mongodb_host }}:27017/travelmemory
+
+    - name: Create frontend .env
+      copy:
+        dest: "{{ app_dir }}/frontend/.env"
+        content: |
+          REACT_APP_BACKEND_URL={{ frontend_backend_url }}
+
+    - name: Install backend dependencies
+      community.general.npm:
+        path: "{{ app_dir }}/backend"
+
+    - name: Install frontend dependencies
+      community.general.npm:
+        path: "{{ app_dir }}/frontend"
+
+    - name: Start backend using PM2
+      shell: |
+        pm2 delete travelmemory-backend || true
+        pm2 start index.js --name travelmemory-backend
+        pm2 save
+      args:
+        chdir: "{{ app_dir }}/backend"
+
+    - name: Build React application
+      shell: npm run build
+      args:
+        chdir: "{{ app_dir }}/frontend"
+
+    - name: Start React frontend
+      shell: |
+        pm2 delete travelmemory-frontend || true
+        pm2 start "npx serve -s build -l 3000" --name travelmemory-frontend
+        pm2 save
+      args:
+        chdir: "{{ app_dir }}/frontend"
