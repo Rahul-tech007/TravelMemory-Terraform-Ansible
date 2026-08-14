@@ -9,11 +9,11 @@ resource "aws_security_group" "web_sg" {
   vpc_id      = aws_vpc.travelmemory_vpc.id
 
   ingress {
-    description = "SSH"
+    description = "SSH from my IP"
     from_port   = 22
     to_port     = 22
     protocol    = "tcp"
-    cidr_blocks = ["0.0.0.0/0"] # Change to your IP for production
+    cidr_blocks = [var.admin_cidr] # Change to your IP for production
   }
 
   ingress {

@@ -12,3 +12,7 @@ terraform/terraform.tfvars
 .idea/
 
 *.log
+
+# Local deployment files
+ansible/inventory.current
+terraform/plan.txt

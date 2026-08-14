@@ -37,7 +37,7 @@ variable "private_subnet_cidr" {
 variable "availability_zone" {
   description = "Availability Zone"
   type        = string
-  default     = "ap-south-1a"
+  default     = "ap-south-1b"
 }
 
 variable "instance_type" {
@@ -50,4 +50,8 @@ variable "key_name" {
   description = "AWS Key Pair"
   type        = string
   default     = "travelmemory-key"
+}
+variable "admin_cidr" {
+  description = "CIDR allowed to access SSH"
+  type        = string
 }
